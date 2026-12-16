@@ -36,7 +36,7 @@ class SyncTests(unittest.TestCase):
     def test_first_sync_names_modules_later_ones_dont(self):
         code, out = self.run_sync(str(self.app), "demo_app", "theme", "style.py")
         self.assertEqual(code, 0)
-        for rel in ("demo_app/theme.py", "demo_app/style.py", "docs/MP-STYLE.md",
+        for rel in ("demo_app/theme.py", "demo_app/style.py", "docs/MP-STYLE.md", "ruff.toml",
                     "tests/test_vendored.py"):
             self.assertIn(f"added: {rel}", out)
         self.assertFalse((self.app / "demo_app" / "serialports.py").exists())
@@ -52,6 +52,15 @@ class SyncTests(unittest.TestCase):
         body = (self.app / "demo_app" / "style.py").read_text().partition("\n")[2]
         self.assertEqual(body, (HERE / "common" / "style.py").read_text())
 
+    def test_naming_a_new_module_still_refreshes_the_others(self):
+        self.run_sync(str(self.app), "demo_app", "style")
+        p = self.app / "demo_app" / "style.py"
+        p.write_text(p.read_text().replace("Enumerate", "x") + "# old copy\n")
+        code, out = self.run_sync(str(self.app), "demo_app", "theme")
+        self.assertIn("added: demo_app/theme.py", out)
+        self.assertIn("updated: demo_app/style.py", out)
+        self.assertNotIn("old copy", p.read_text())
+
     def test_check_reports_and_fails(self):
         self.run_sync(str(self.app), "demo_app", "theme")
         code, _ = self.run_sync("--check", str(self.app), "demo_app")
@@ -62,6 +71,14 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("differs: demo_app/theme.py", out)
         self.assertIn("local change", p.read_text())       # --check writes nothing
+
+    def test_vendored_test_catches_an_edited_ruff_toml(self):
+        self.run_sync(str(self.app), "demo_app", "style")
+        p = self.app / "ruff.toml"
+        p.write_text(p.read_text().replace("110", "200"))
+        r = self.app_tests()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("ruff.toml was edited here", r.stderr)
 
     def test_vendored_test_catches_an_edit(self):
         self.run_sync(str(self.app), "demo_app", "style", "serialports")

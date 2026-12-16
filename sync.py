@@ -4,9 +4,9 @@
     python3 ../mp-common/sync.py APP_DIR PACKAGE [MODULE ...]
     python3 ../mp-common/sync.py --check APP_DIR PACKAGE
 
-MODULEs are names from common/ (theme, style, serialports, settings_base). Without any,
-the modules the app already vendors are refreshed, so the first sync of a module names it
-and later ones don't need to. Every sync also refreshes docs/MP-STYLE.md and
+MODULEs are names from common/ (theme, style, serialports, settings_base, ...) to add.
+The modules the app already vendors are always refreshed, so a module is named once, the
+first time, and later syncs need no names. Every sync also refreshes docs/MP-STYLE.md, ruff.toml and
 tests/test_vendored.py.
 
 Each copy starts with a header giving mp-common's version and a hash of the rest of the
@@ -56,9 +56,8 @@ def plan(app: Path, package: str, modules: list[str]) -> dict[Path, str]:
     pkg = app / package
     if not pkg.is_dir():
         sys.exit(f"{pkg} is not a directory")
-    names = [m.removesuffix(".py") for m in modules]
-    if not names:
-        names = [p.stem for p in sorted(pkg.glob("*.py")) if is_vendored(p)]
+    have = [p.stem for p in sorted(pkg.glob("*.py")) if is_vendored(p)]
+    names = have + [n for n in (m.removesuffix(".py") for m in modules) if n not in have]
     known = {p.stem for p in COMMON.glob("*.py")}
     unknown = sorted(set(names) - known)
     if unknown:
@@ -67,6 +66,7 @@ def plan(app: Path, package: str, modules: list[str]) -> dict[Path, str]:
            for n in names}
     out[app / "docs" / "MP-STYLE.md"] = vendored((HERE / "MP-STYLE.md").read_text(encoding="utf-8"),
                                                  markdown=True)
+    out[app / "ruff.toml"] = vendored((HERE / "ruff.toml").read_text(encoding="utf-8"))
     out[app / "tests" / "test_vendored.py"] = vendored(
         (HERE / "app_tests" / "test_vendored.py").read_text(encoding="utf-8"))
     return out

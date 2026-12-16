@@ -16,7 +16,7 @@ HEADER = re.compile(r"^(?:# |<!-- )Vendored from mp-common (\S+) \(sha256 ([0-9a
 
 
 def vendored_files() -> list[Path]:
-    candidates = [*ROOT.glob("*/*.py"), *ROOT.glob("docs/*.md")]
+    candidates = [*ROOT.glob("*/*.py"), *ROOT.glob("docs/*.md"), *ROOT.glob("*.toml")]
     found = []
     for path in sorted(set(candidates)):
         with path.open(encoding="utf-8") as f:

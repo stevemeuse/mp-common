@@ -17,8 +17,12 @@ uses ("vendored"), so every app still builds, packages and releases on its own.
 | `common/theme.py` | System / Light / Dark for menus, dialogs and the title bar (`ThemeManager`) |
 | `common/serialports.py` | Serial-port listing, with the stable `/dev/serial/by-id` names |
 | `common/settings_base.py` | `SettingsBase`: load and save a settings dataclass with QSettings |
+| `common/hamlib_client.py` | `HamlibClient`: the shared part of a rigctld / rotctld client |
+| `common/helpmenu.py` | Help ▸ User guide window and the About box |
+| `ruff.toml` | The lint rules (copied to each app's top folder) |
 | `app_tests/test_vendored.py` | Copied into each app's `tests/`: fails if a vendored file is edited there |
 | `sync.py` | Copies all of this into an app, or checks the app's copies |
+| `bump.py` | Sets an app's version in all five places, with changelog entries |
 
 ## Using it from an app
 
@@ -31,6 +35,8 @@ sync-common:
 	$(PYTHON) $(COMMON)/sync.py . rig_display
 check-common:
 	$(PYTHON) $(COMMON)/sync.py --check . rig_display
+bump:
+	$(PYTHON) $(COMMON)/bump.py . rig_display $(V) --notes $(NOTES)
 ```
 
 - `make sync-common` refreshes every module the app already vendors, plus
@@ -38,6 +44,8 @@ check-common:
 - To start vendoring a module, name it once:
   `python3 ../mp-common/sync.py . rig_display serialports`.
 - `make check-common` lists copies that differ from this mp-common, without changing anything.
+- `make bump V=X.Y.Z NOTES=notes.txt` runs `bump.py`: one change a line in `notes.txt`,
+  written for users; nothing is committed or tagged.
 
 Every copy starts with a header such as
 
@@ -51,7 +59,7 @@ app's tests and CI, without CI needing this repo.
 ## Changing shared code
 
 1. Edit it here, and add a test in `tests/`.
-2. `make test`.
+2. `make test` and `make lint`.
 3. Bump `VERSION` (patch for fixes, minor for new features, major if apps must change).
 4. Commit and push, then `make sync-common` and `make test` in each app that uses it,
    and commit there too.

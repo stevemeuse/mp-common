@@ -1,13 +1,17 @@
 """The shared modules work on their own, as any app will use them."""
 
+import tempfile
 import unittest
 from dataclasses import dataclass
+from pathlib import Path
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QTextBrowser, QWidget
 
 from tests import APP, settle
 from mpc import serialports
+from mpc.helpmenu import about_html, show_user_guide
 from mpc.settings_base import SettingsBase
 from mpc.style import BAD_COLOR, Hud, PillButton
 from mpc.theme import THEMES, ThemeManager, dark_palette, is_dark, scheme_from_settings
@@ -123,6 +127,34 @@ class SerialPortTests(unittest.TestCase):
     def test_lists_without_error(self):
         for p in serialports.list_serial_ports():
             self.assertTrue(p.device.startswith("/dev/"))
+
+
+
+class HelpMenuTests(unittest.TestCase):
+    def test_about_follows_the_template(self):
+        html = about_html("MP Demo", "1.2.3", "Does a thing.", "Steve Meuse, N1JFU",
+                          "https://github.com/stevemeuse/mp-demo", ["Hamlib: 4.5.5"], ["Maps: NASA."])
+        order = ["<h3>MP Demo 1.2.3</h3>", "Meat Proxy", "Does a thing.", "By Steve Meuse, N1JFU",
+                 'href="https://github.com/stevemeuse/mp-demo"', "/issues", "<p>Hamlib: 4.5.5</p>",
+                 "GPL v3 or later.<br>Maps: NASA.</p>"]
+        at = [html.index(part) for part in order]
+        self.assertEqual(at, sorted(at))
+
+    def test_user_guide_window_is_reused(self):
+        with tempfile.TemporaryDirectory() as d:
+            guide = Path(d) / "USER_GUIDE.md"
+            guide.write_text("# Guide\n\nHello **there**.\n")
+            parent = QWidget()
+            first = show_user_guide(parent, guide, "Guide")
+            self.assertIn("Hello", first.findChild(QTextBrowser).toPlainText())
+            self.assertIs(show_user_guide(parent, guide, "Guide"), first)
+            first.close()
+            self.assertIsNot(show_user_guide(parent, guide, "Guide"), first)
+
+    def test_missing_guide_says_so(self):
+        parent = QWidget()                 # kept alive: Qt deletes the dialog with its parent
+        dlg = show_user_guide(parent, Path("/nonexistent/USER_GUIDE.md"), "Guide")
+        self.assertIn("not found", dlg.findChild(QTextBrowser).toPlainText())
 
 
 if __name__ == "__main__":

@@ -2,8 +2,9 @@
 
 Shared code and the house style for the MP series of amateur-radio programs:
 [MP Rotor Control](https://github.com/stevemeuse/mp-rotor-control),
-[MP Power Meter](https://github.com/stevemeuse/mp-power-meter) and
-[MP Rig Display](https://github.com/stevemeuse/mp-rig-display).
+[MP Power Meter](https://github.com/stevemeuse/mp-power-meter),
+[MP Rig Display](https://github.com/stevemeuse/mp-rig-display) and
+[MP Chat](https://github.com/stevemeuse/mp-chat).
 
 Nothing here is packaged or installed. Each app carries its own copy of the files it
 uses ("vendored"), so every app still builds, packages and releases on its own.
@@ -19,6 +20,7 @@ uses ("vendored"), so every app still builds, packages and releases on its own.
 | `common/settings_base.py` | `SettingsBase`: load and save a settings dataclass with QSettings |
 | `common/hamlib_client.py` | `HamlibClient`: the shared part of a rigctld / rotctld client |
 | `common/helpmenu.py` | Help ▸ User guide window and the About box |
+| `common/credentials.py` | `Credentials`: passwords in the system keyring |
 | `ruff.toml` | The lint rules (copied to each app's top folder) |
 | `app_tests/test_vendored.py` | Copied into each app's `tests/`: fails if a vendored file is edited there |
 | `sync.py` | Copies all of this into an app, or checks the app's copies |

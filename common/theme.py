@@ -170,7 +170,12 @@ class ThemeManager(QObject):
         if self._x11 is not None and not self._x11.ok:
             self._x11 = None
         self._system = self._detect()
-        app.installEventFilter(self)
+        # The filter only colours title bars, which happens only on X11. Elsewhere don't
+        # install it: an app-wide filter hands Python every event of every object, even
+        # one Qt is part-way through destroying, and wrapping that crashed tests on
+        # Windows (and its window list did on macOS, see _apply).
+        if self._x11 is not None:
+            app.installEventFilter(self)
         hints = QGuiApplication.styleHints()
         if hasattr(hints, "colorSchemeChanged"):
             hints.colorSchemeChanged.connect(lambda _cs: self._system_changed())

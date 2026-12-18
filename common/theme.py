@@ -233,8 +233,12 @@ class ThemeManager(QObject):
             self.app.setStyle(QStyleFactory.create(self._orig_style))
             self.app.setPalette(self._orig_palette)
         self.dark = dark
-        for w in self.app.topLevelWidgets():
-            self._title_bar(w)
+        # Title bars are only coloured on X11. Elsewhere don't even list the windows:
+        # wrapping each one for Python can touch a widget Qt is already destroying,
+        # which crashed the theme tests on macOS.
+        if self._x11 is not None:
+            for w in self.app.topLevelWidgets():
+                self._title_bar(w)
         self.changed.emit(dark)
 
     def _title_bar(self, w: QWidget) -> None:

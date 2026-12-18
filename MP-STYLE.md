@@ -37,6 +37,11 @@ pattern into new code just because the file around it still uses it.
 | Settings folder | `~/.config/<name>/` (QSettings) | `~/.config/mp-rig-display/` |
 | Window title | `MP App — <device or context>` (em dash) | `MP Rig Display — Elecraft K3` |
 
+The window title is set in full, app name first. Don't call
+`QApplication.setApplicationDisplayName()`: Qt then appends the display name to every
+window title that doesn't already end with it (on X11, Wayland and Windows), so
+"MP Rig Display — Elecraft K3" comes out "MP Rig Display — Elecraft K3 — MP Rig Display".
+
 ### TCP ports
 
 Daemons in the series sit next to Hamlib's: ampctld 4531, rigctld 4532, rotctld 4533.
@@ -227,8 +232,7 @@ app.setWindowIcon(icon)
 app = QApplication(sys.argv)
 app.setOrganizationName("mp-noun-noun")
 app.setApplicationName("mp-noun-noun")
-app.setApplicationDisplayName(APP_NAME)
-app.setDesktopFileName("mp-noun-noun")
+app.setDesktopFileName("mp-noun-noun")   # no setApplicationDisplayName: see Window title
 # icon as above
 settings = Settings.load()
 theme = ThemeManager(app); theme.set_mode(settings.theme)

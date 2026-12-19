@@ -8,6 +8,7 @@ from pathlib import Path
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QTextBrowser, QWidget
+from PyQt6 import sip
 
 from tests import APP, settle
 from mpc import serialports
@@ -121,6 +122,41 @@ class ThemeTests(unittest.TestCase):
         t.set_mode("light")
         settle()
         self.assertFalse(is_dark(APP.palette()))
+
+    def test_title_bar_follows_a_replaced_window(self):
+        """Turning on stays-on-top re-shows the window, and on X11 Qt gives it a new X
+        window after the Show event: the title bar is marked again once that's done,
+        through the QWindow's id (QWidget.winId() keeps the old one)."""
+        class FakeX11:
+            def __init__(self):
+                self.calls = []
+
+            def set_dark(self, wid, dark):
+                self.calls.append((wid, dark))
+
+        t = ThemeManager(APP)
+        t._x11 = FakeX11()
+        APP.installEventFilter(t)
+        try:
+            t.set_mode("dark")
+            w = QWidget()
+            w.show()
+            settle()
+            t._x11.calls.clear()
+            w.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
+            w.show()
+            self.assertEqual(len(t._x11.calls), 1)          # at the Show event
+            settle()
+            self.assertEqual(t._x11.calls[-1], (int(w.windowHandle().winId()), True))
+            self.assertEqual(len(t._x11.calls), 2)          # and again just after
+            w.hide()
+            w.show()
+            sip.delete(w)                   # gone before the second marking: skipped
+            settle()
+            self.assertEqual(len(t._x11.calls), 3)
+        finally:
+            APP.removeEventFilter(t)
+            t.set_mode("light")
 
 
 class SerialPortTests(unittest.TestCase):

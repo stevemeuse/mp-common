@@ -21,6 +21,7 @@ uses ("vendored"), so every app still builds, packages and releases on its own.
 | `common/hamlib_client.py` | `HamlibClient`: the shared part of a rigctld / rotctld client |
 | `common/helpmenu.py` | Help ▸ User guide window and the About box |
 | `common/credentials.py` | `Credentials`: passwords in the system keyring |
+| `common/updates.py` | `Updates`: daily check for a newer GitHub release, Help ▸ Check for updates… |
 | `ruff.toml` | The lint rules (copied to each app's top folder) |
 | `app_tests/test_vendored.py` | Copied into each app's `tests/`: fails if a vendored file is edited there |
 | `sync.py` | Copies all of this into an app, or checks the app's copies |

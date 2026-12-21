@@ -17,7 +17,7 @@ uses ("vendored"), so every app still builds, packages and releases on its own.
 | `common/style.py` | Palette, `paint_panel`, `big_font`, `ReadoutBox`, `PillButton`, `Hud` |
 | `common/theme.py` | System / Light / Dark for menus, dialogs and the title bar (`ThemeManager`) |
 | `common/serialports.py` | Serial-port listing, with the stable `/dev/serial/by-id` names |
-| `common/settings_base.py` | `SettingsBase`: load and save a settings dataclass with QSettings |
+| `common/settings_base.py` | `SettingsBase`: load and save a settings dataclass with QSettings; `--profile` |
 | `common/hamlib_client.py` | `HamlibClient`: the shared part of a rigctld / rotctld client |
 | `common/helpmenu.py` | Help ▸ User guide window and the About box |
 | `common/credentials.py` | `Credentials`: passwords in the system keyring |

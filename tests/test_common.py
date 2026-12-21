@@ -13,7 +13,8 @@ from PyQt6 import sip
 from tests import APP, settle
 from mpc import serialports
 from mpc.helpmenu import about_html, show_user_guide
-from mpc.settings_base import SettingsBase
+from mpc import settings_base
+from mpc.settings_base import SettingsBase, check_profile, set_profile, with_profile
 from mpc.style import BAD_COLOR, Hud, PillButton
 from mpc.theme import THEMES, ThemeManager, dark_palette, is_dark, scheme_from_settings
 
@@ -58,6 +59,48 @@ class SettingsTests(unittest.TestCase):
             x: int = 1
         with self.assertRaises(TypeError):
             NoName.load()
+
+
+class ProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(set_profile, "")
+        for name in ("", "ft991"):
+            set_profile(name)
+            q = DemoSettings.qsettings()
+            q.clear()
+            q.sync()
+        set_profile("")
+
+    def test_a_profile_keeps_its_own_settings(self):
+        DemoSettings(host="main-shack").save()
+        set_profile("ft991")
+        self.assertEqual(DemoSettings.load().host, "localhost")    # starts from the defaults
+        DemoSettings(host="ft991-pi").save()
+        self.assertTrue(DemoSettings.qsettings().fileName().endswith(
+            "/mp-common-test/mp-common-test-ft991.conf"))
+        set_profile("")
+        self.assertEqual(DemoSettings.load().host, "main-shack")
+        set_profile("ft991")
+        self.assertEqual(DemoSettings.load().host, "ft991-pi")
+
+    def test_data_files_and_titles(self):
+        plain = DemoSettings.data_file("heard.json")
+        self.assertEqual(plain.name, "heard.json")
+        self.assertEqual(plain.parent.name, "mp-common-test")
+        self.assertEqual(with_profile("MP Demo — K3"), "MP Demo — K3")
+        set_profile("ft991")
+        self.assertEqual(DemoSettings.data_file("heard.json"), plain.with_name("heard-ft991.json"))
+        self.assertEqual(with_profile("MP Demo — K3"), "MP Demo — K3 [ft991]")
+        self.assertEqual(settings_base.profile_suffix(), "-ft991")
+
+    def test_names(self):
+        for good in ("ft991", "K3-remote", "shack_2", "v1.0"):
+            self.assertEqual(check_profile(good), good)
+        for bad in ("", "-x", "../etc", "a b", "x" * 33, "ü"):
+            with self.assertRaises(ValueError, msg=bad):
+                check_profile(bad)
+        set_profile(None)
+        self.assertEqual(settings_base.profile(), "")
 
 
 class PillButtonTests(unittest.TestCase):

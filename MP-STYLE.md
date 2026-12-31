@@ -374,6 +374,8 @@ the apps) holds the canonical copy; `make sync-common` copies them in, each with
 | `hamlib_client.py` | `HamlibClient`: connect / reconnect, command queue, RPRT framing, timeouts |
 | `helpmenu.py` | `show_user_guide()` and `show_about()` for the Help menu |
 | `credentials.py` | `Credentials`: passwords in the system keyring, or for the session without one |
+| `wsjtx.py` | `WsjtxListener`: WSJT-X / JTDX / MSHV broadcasts (UDP, multicast), `reply()` to a CQ |
+| `cty.py` | `CountryFile`: callsign to DXCC entity from cty.dat, downloaded when old |
 
 `ruff.toml` (the lint rules) is vendored the same way, at the top of each repo.
 
